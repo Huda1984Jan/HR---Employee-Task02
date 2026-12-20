@@ -1,0 +1,16 @@
+/* Enter your custom styles here */
+/* Dashboard tiles */
+.overviewTiles {
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.dashboardTile {
+    width: 13rem !important;
+    margin: 0 0.5rem 0.5rem 0;
+}
+
+/* Main dashboard spacing */
+.sapUiMediumMargin {
+    margin: 1rem !important;
+}

@@ -1,0 +1,150 @@
+<mvc:View 
+xmlns:mvc="sap.ui.core.mvc" 
+xmlns:form="sap.ui.layout.form" 
+xmlns:core="sap.ui.core" 
+xmlns="sap.m" 
+controllerName="com.huda.training.counterapp.controller.View1"
+>
+
+<Page 
+    id="page" 
+    title="{i18n>appTitle}" 
+    showNavButton="true" 
+    navButtonPress=".onNavBack">
+
+    <headerContent>
+        <Select 
+            id="languageSelect" 
+            width="8rem" 
+            selectedKey="en" 
+            tooltip="{i18n>selectLanguage}" 
+            change=".onLanguageChange">
+            
+            <items>
+                <core:Item id="_IDGenItem7" key="en" text="English"/>
+                <core:Item id="_IDGenItem8" key="ar" text="العربية"/>
+            </items>
+        </Select>
+
+        <Button id="resetButton" text="{i18n>reset}" icon="sap-icon://refresh" type="Transparent" press=".onReset"/>
+
+    </headerContent>
+    <content>
+        <VBox id="mainVBox" class="sapUiMediumMargin" gap="1rem">
+            <!--   Employee Table   -->
+            <Toolbar id="employeeToolbar">
+                <Title id="employeeTableTitle" text="{= ${i18n>employees} + ' (' + ${dashboard>/visibleEmployees} + ')' }" level="H2"/>
+                <ToolbarSpacer id="_IDGenToolbarSpacer"/>
+                <Select id="departmentFilter" width="11rem" selectedKey="ALL" change=".onDepartmentChange">
+                    <items>
+                        <core:Item id="_IDGenItem" key="ALL" text="{i18n>allDepartments}"/>
+                        <core:Item id="_IDGenItem1" key="IT" text="{i18n>IT}"/>
+                        <core:Item id="_IDGenItem2" key="Finance" text="{i18n>Finance}"/>
+                        <core:Item id="_IDGenItem3" key="HR" text="{i18n>HR}"/>
+                        <core:Item id="_IDGenItem4" key="Sales" text="{i18n>Sales}"/>
+                        <core:Item id="_IDGenItem5" key="Operations" text="{i18n>Operations}"/>
+                    </items>
+                </Select>
+                <SearchField id="employeeSearch" width="13rem" placeholder="{i18n>searchByName}" liveChange=".onSearch"/>
+                <Button id="addButton" text="{i18n>add}" icon="sap-icon://add" tooltip="{i18n>addEmployee}" type="Emphasized" press=".onOpenAddDialog"/>
+                <!--  press=".onAddEmployee"  -->
+                <Button 
+                    id="editButton" 
+                    text="{i18n>edit}" 
+                    icon="sap-icon://edit" 
+                    enabled="false" 
+                    tooltip="{i18n>editSelectedEmployee}" 
+                    type="Emphasized" 
+                    press=".onEditEmployee"/>
+
+                <Button 
+                    id="delButton" 
+                    text="{i18n>delete}" 
+                    icon="sap-icon://delete" 
+                    enabled="false" 
+                    tooltip="{i18n>deleteSelectedEmployees}" 
+                    type="Reject" 
+                    press=".onDeleteEmployee"/>
+
+                <Button 
+                    id="refButton" 
+                    text="{i18n>refresh}" 
+                    icon="sap-icon://refresh" 
+                    tooltip="{i18n>refreshEmployeeData}" 
+                    type="Emphasized" 
+                    press=".onRefresh"/>
+
+                <Button 
+                    id="sortButton" 
+                    icon="{dashboard>/sortIcon}" 
+                    tooltip="{i18n>sortEmployeesByName}" 
+                    type="Transparent" 
+                    press=".onSortToggle"/>
+            </Toolbar>
+
+            <Table 
+                id="employeeTable" 
+                noDataText="{i18n>noEmployeesFound}" 
+                items="{ path: 'employees>/employees' , sorter: [ { path: 'employees>Department', group: true, descending: false }, { path: 'employees>JoiningDate', descending: false }] }" 
+                growing="true" 
+                growingThreshold="10" 
+                mode="MultiSelect" 
+                selectionChange=".onSelectionChange">
+
+                <columns>
+                    <Column id="_IDGenColumn" width="4rem">
+                        <Text id="_IDGenText" text=""/>
+                    </Column>
+                    <Column id="_IDGenColumn8">
+                        <Text id="_IDGenText19" text="{i18n>ID}"/>
+                    </Column>
+                    <Column id="_IDGenColumn1">
+                        <Text id="_IDGenText1" text="{i18n>name}"/>
+                    </Column>
+                    <Column id="_IDGenColumn2">
+                        <Text id="_IDGenText2" text="{i18n>department}"/>
+                    </Column>
+                    <Column id="_IDGenColumn3">
+                        <Text id="_IDGenText3" text="{i18n>role}"/>
+                    </Column>
+                    <Column id="_IDGenColumn4">
+                        <Text id="_IDGenText4" text="{i18n>joiningDate}"/>
+                    </Column>
+                    <Column id="_IDGenColumn5">
+                        <Text id="_IDGenText5" text="{i18n>salary}"/>
+                    </Column>
+                    <Column id="_IDGenColumn6">
+                        <Text id="_IDGenText6" text="{i18n>status}"/>
+                    </Column>
+                </columns>
+                <items>
+                    <ColumnListItem id="_IDGenColumnListItem" type="Inactive">
+                        <!--  press=".onEmployeeSelect"  -->
+                        <cells>
+                            <Avatar 
+                                id="_IDGenAvatar" 
+                                displaySize="S" 
+                                initials="{path: 'employees>Name', formatter: '.formatter.formatInitials'}"/>
+
+                            <Text id="_IDGenText20" text="{employees>ID}"/>
+                            <Text id="_IDGenText7" text="{employees>Name}"/>
+                            <Text id="_IDGenText8" text="{employees>Department}"/>
+                            <Text id="_IDGenText9" text="{employees>Role}"/>
+                            <Text id="_IDGenText10" text="{path: 'employees>JoiningDate', formatter: '.formatter.formatDate'}"/>
+                            
+                            <ObjectNumber 
+                                id="_IDGenObjectNumber" 
+                                number="{path: 'employees>Salary', formatter: '.formatter.formatSalary'}"/>
+                            
+                            <ObjectStatus 
+                                id="_IDGenObjectStatus" 
+                                text="{employees>Status}" 
+                                state="{path: 'employees>Status', formatter: '.formatter.formatStatusState'}"/>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </VBox>
+    </content>
+</Page>
+</mvc:View>

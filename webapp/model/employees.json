@@ -1,0 +1,115 @@
+
+{
+    "employees": [
+        {
+            "ID": "E001",
+            "Name": "Priya Sharma",
+            "Department": "IT",
+            "Role": "SAP UI5 Developer",
+            "Email": "priya.sharma@example.com",
+            "JoiningDate": "2021-03-15",
+            "Salary": 12000,
+            "Status": "Active",
+            "Location": "Riyadh"
+        },
+        {
+            "ID": "E002",
+            "Name": "Ahmed Harbi",
+            "Department": "Finance",
+            "Role": "Financial Analyst",
+            "Email": "ahmed.harbi@example.com",
+            "JoiningDate": "2019-07-01",
+            "Salary": 15000,
+            "Status": "Active",
+            "Location": "Jeddah"
+        },
+        {
+            "ID": "E003",
+            "Name": "Rahul Verma",
+            "Department": "IT",
+            "Role": "SAP ABAP Developer",
+            "Email": "rahul.verma@example.com",
+            "JoiningDate": "2020-11-10",
+            "Salary": 13500,
+            "Status": "Active",
+            "Location": "Chennai"
+        },
+        {
+            "ID": "E004",
+            "Name": "Fatima Qureshi",
+            "Department": "HR",
+            "Role": "HR Business Partner",
+            "Email": "fatima.qureshi@example.com",
+            "JoiningDate": "2022-01-20",
+            "Salary": 11000,
+            "Status": "On Leave",
+            "Location": "Riyadh"
+        },
+        {
+            "ID": "E005",
+            "Name": "Omar Khalid",
+            "Department": "Sales",
+            "Role": "Sales Manager",
+            "Email": "omar.khalid@example.com",
+            "JoiningDate": "2018-05-06",
+            "Salary": 18000,
+            "Status": "Active",
+            "Location": "Dubai"
+        },
+        {
+            "ID": "E006",
+            "Name": "Sneha Iyer",
+            "Department": "IT",
+            "Role": "SAP Basis Consultant",
+            "Email": "sneha.iyer@example.com",
+            "JoiningDate": "2023-02-13",
+            "Salary": 10500,
+            "Status": "Active",
+            "Location": "Chennai"
+        },
+        {
+            "ID": "E007",
+            "Name": "Yousef Otaibi",
+            "Department": "Operations",
+            "Role": "Operations Lead",
+            "Email": "yousef.otaibi@example.com",
+            "JoiningDate": "2017-09-25",
+            "Salary": 16500,
+            "Status": "Resigned",
+            "Location": "Dammam"
+        },
+        {
+            "ID": "E008",
+            "Name": "Aisha Rahman",
+            "Department": "Finance",
+            "Role": "Accountant",
+            "Email": "aisha.rahman@example.com",
+            "JoiningDate": "2021-08-30",
+            "Salary": 9500,
+            "Status": "Active",
+            "Location": "Jeddah"
+        },
+        {
+            "ID": "E009",
+            "Name": "Karthik Raman",
+            "Department": "IT",
+            "Role": "SAP FICO Consultant",
+            "Email": "karthik.raman@example.com",
+            "JoiningDate": "2020-04-14",
+            "Salary": 14000,
+            "Status": "On Leave",
+            "Location": "Riyadh"
+        },
+        {
+            "ID": "E010",
+            "Name": "Noura Patel",
+            "Department": "HR",
+            "Role": "Recruiter",
+            "Email": "noura.patel@example.com",
+            "JoiningDate": "2024-06-02",
+            "Salary": 8500,
+            "Status": "Active",
+            "Location": "Riyadh"
+        }
+    ]
+}

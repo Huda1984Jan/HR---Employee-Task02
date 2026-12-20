@@ -1,0 +1,97 @@
+
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+
+    <Dialog
+        id="addEmployeeDialog"
+        title="Onboard a New Employee"
+        contentWidth="600px"
+        contentHeight="auto"
+        resizable="true"
+        draggable="true">
+
+        <content>
+            <form:SimpleForm
+                id="addEmployeeForm"
+                editable="true"
+                layout="ResponsiveGridLayout"
+                columnsM="2"
+                columnsL="2"
+                columnsXL="2">
+
+                <Label id="_IDGenLabel" text="Name *"/>
+                <Input
+                    id="newEmployeeName"
+                    placeholder="First and last name"
+                    required="true"/>
+
+                <Label id="_IDGenLabel15" text="Email *"/>
+                <Input
+                    id="newEmployeeEmail"
+                    type="Email"
+                    placeholder="name@example.com"
+                    required="true"/>
+
+                <Label id="_IDGenLabel16" text="Department *"/>
+                <Select
+                    id="newEmployeeDepartment"
+                    width="100%"
+                    selectedKey=""
+                    required="true">
+                    <items>
+                        <core:Item id="_IDGenItem11" key="IT" text="IT"/>
+                        <core:Item id="_IDGenItem12" key="Finance" text="Finance"/>
+                        <core:Item id="_IDGenItem13" key="HR" text="HR"/>
+                        <core:Item id="_IDGenItem14" key="Sales" text="Sales"/>
+                        <core:Item id="_IDGenItem15" key="Operations" text="Operations"/>
+                    </items>
+                </Select>
+
+                <Label id="_IDGenLabel17" text="Role *"/>
+                <Input
+                    id="newEmployeeRole"
+                    placeholder="Job title"
+                    required="true"/>
+
+                <Label id="_IDGenLabel18" text="Location *"/>
+                <Input
+                    id="newEmployeeLocation"
+                    placeholder="City"
+                    required="true"/>
+
+                <Label id="_IDGenLabel19" text="Salary *"/>
+                <Input
+                    id="newEmployeeSalary"
+                    type="Number"
+                    placeholder="15000"
+                    required="true"/>
+
+                <Label id="_IDGenLabel20" text="Employment Status"/>
+                <CheckBox
+                    id="activeFromToday"
+                    text="Active from today"
+                    selected="true"/>
+
+            </form:SimpleForm>
+        </content>
+
+        <beginButton>
+            <Button id="_IDGenButton1"
+                text="Save Employee"
+                icon="sap-icon://save"
+                type="Emphasized"
+                press=".onAddEmployee"/>
+        </beginButton>
+
+        <endButton>
+            <Button id="_IDGenButton2"
+                text="Cancel"
+                type="Transparent"
+                press=".onCloseAddDialog"/>
+        </endButton>
+
+    </Dialog>
+
+</core:FragmentDefinition>
