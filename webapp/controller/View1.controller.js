@@ -37,7 +37,8 @@ sap.ui.define(
         // Main employees model
         this._oEmployeeModel = new JSONModel();
         this.getView().setModel(this._oEmployeeModel, "employees");
-
+        // Navigate to EmployeeDetails view when an employee is selected
+        this.getOwnerComponent().setModel(this._oEmployeeModel, "employees");
         // Selected employee details
         this._oSelectedModel = new JSONModel({});
         this.getView().setModel(this._oSelectedModel, "selected");
@@ -238,10 +239,35 @@ sap.ui.define(
 
         window.location.href = sUrl.toString();
       },
+      // Handle the Add Employee button press
+      onAddButtonPress: function () {
+        var oTable = this.byId("employeeTable");
+        var aSelectedItems = oTable.getSelectedItems();
+
+        // Prevent adding while any employee is selected
+        if (aSelectedItems.length > 0) {
+          MessageToast.show(
+            "Please clear the selected employee(s) before adding a new employee.",
+          );
+
+          return;
+        }
+
+        // Explicitly open Add mode
+        this._bEditMode = false;
+        this._sEditingEmployeeId = null;
+
+        this.onOpenAddDialog(false).catch(function (error) {
+          console.error("Error opening Add Employee dialog:", error);
+        });
+      },
       // Open the Add Employee dialog
-      onOpenAddDialog: function () {
+      onOpenAddDialog: function (bEditMode, oEmployee) {
         var oView = this.getView();
-        var that = this;
+
+        // Only an explicit true value means Edit mode.
+        // This prevents UI5 Event objects from being treated as true.
+        var bIsEditMode = bEditMode === true;
 
         if (!this._pAddEmployeeDialog) {
           this._pAddEmployeeDialog = Fragment.load({
@@ -254,61 +280,94 @@ sap.ui.define(
           });
         }
 
-        this._pAddEmployeeDialog
-          .then(function (oDialog) {
-            that.onClearForm();
-            oDialog.open();
-          })
-          .catch(function (error) {
-            console.error("Failed to load Add Employee dialog:", error);
-          });
-      },
-      // Close the Add Employee dialog
-      onCloseAddDialog: function () {
-        this.byId("addEmployeeDialog").close();
-      },
+        return this._pAddEmployeeDialog.then(
+          function (oDialog) {
+            // Clear old values before preparing either mode
+            this.onClearForm();
 
+            if (bIsEditMode) {
+              if (!oEmployee || oEmployee.ID == null) {
+                this._bEditMode = false;
+                this._sEditingEmployeeId = null;
+
+                MessageToast.show("Employee data not found.");
+                return null;
+              }
+
+              // Activate Edit mode
+              this._bEditMode = true;
+              this._sEditingEmployeeId = String(oEmployee.ID);
+
+              // Load selected employee data BEFORE opening the dialog
+              this.byId("newEmployeeName").setValue(oEmployee.Name || "");
+
+              this.byId("newEmployeeEmail").setValue(oEmployee.Email || "");
+
+              this.byId("newEmployeeDepartment").setSelectedKey(
+                oEmployee.Department || "",
+              );
+
+              this.byId("newEmployeeRole").setValue(oEmployee.Role || "");
+
+              this.byId("newEmployeeLocation").setValue(
+                oEmployee.Location || "",
+              );
+
+              this.byId("newEmployeeSalary").setValue(
+                oEmployee.Salary != null ? String(oEmployee.Salary) : "",
+              );
+
+              this.byId("activeFromToday").setSelected(
+                oEmployee.Status === "Active",
+              );
+
+              oDialog.setTitle("Edit Employee");
+              oDialog.getBeginButton().setText("Update Employee");
+            } else {
+              // Activate Add mode
+              this._bEditMode = false;
+              this._sEditingEmployeeId = null;
+
+              oDialog.setTitle("Onboard a New Employee");
+              oDialog.getBeginButton().setText("Save Employee");
+            }
+
+            // Open only after preparing the form
+            oDialog.open();
+
+            return oDialog;
+          }.bind(this),
+        );
+      },
       // Handle the Edit Employee action
       onEditEmployee: function () {
-        var oEmployee = this._oSelectedModel.getData();
-        var that = this;
+        var oTable = this.byId("employeeTable");
+        var aSelectedItems = oTable.getSelectedItems();
 
-        if (!oEmployee || !oEmployee.ID) {
-          MessageToast.show("Please select an employee first.");
+        // Edit requires exactly one selected employee
+        if (aSelectedItems.length !== 1) {
+          MessageToast.show("Please select exactly one employee to edit.");
+
           return;
         }
 
-        this._bEditMode = true;
-        this._sEditingEmployeeId = oEmployee.ID;
+        // Get employee directly from the selected table row
+        var oContext = aSelectedItems[0].getBindingContext("employees");
 
-        // Open the existing dialog
-        this.onOpenAddDialog();
+        if (!oContext) {
+          MessageToast.show("Unable to retrieve employee data.");
+          return;
+        }
 
-        // Wait until the dialog is loaded
-        this._pAddEmployeeDialog
-          .then(function (oDialog) {
-            // Fill form with selected employee data
-            that.byId("newEmployeeName").setValue(oEmployee.Name || "");
-            that.byId("newEmployeeEmail").setValue(oEmployee.Email || "");
+        var oEmployee = Object.assign({}, oContext.getObject());
 
-            that
-              .byId("newEmployeeDepartment")
-              .setSelectedKey(oEmployee.Department || "");
+        // Synchronize selected employee model
+        this._oSelectedModel.setData(oEmployee);
 
-            that.byId("newEmployeeRole").setValue(oEmployee.Role || "");
-            that.byId("newEmployeeLocation").setValue(oEmployee.Location || "");
-
-            that
-              .byId("newEmployeeSalary")
-              .setValue(String(oEmployee.Salary || ""));
-
-            // Change dialog appearance to Edit mode
-            oDialog.setTitle("Edit Employee");
-            oDialog.getBeginButton().setText("Update Employee");
-          })
-          .catch(function (error) {
-            console.error("Error opening Edit Employee:", error);
-          });
+        // Open Edit mode and pass the actual employee
+        this.onOpenAddDialog(true, oEmployee).catch(function (error) {
+          console.error("Error opening Edit Employee:", error);
+        });
       },
       // Update existing employee
       onUpdateEmployee: function () {
@@ -358,11 +417,16 @@ sap.ui.define(
 
         var aEmployees = this._getEmployees();
 
-        var iIndex = aEmployees.findIndex(
-          function (oItem) {
-            return oItem.ID === this._sEditingEmployeeId;
-          }.bind(this),
-        );
+        if (this._sEditingEmployeeId == null) {
+          MessageToast.show("No employee selected for update.");
+          return;
+        }
+
+        var sEditingId = String(this._sEditingEmployeeId);
+
+        var iIndex = aEmployees.findIndex(function (oItem) {
+          return String(oItem.ID) === sEditingId;
+        });
 
         if (iIndex === -1) {
           MessageToast.show("Employee not found.");
@@ -400,7 +464,27 @@ sap.ui.define(
           "Employee " + oUpdatedEmployee.ID + " updated successfully.",
         );
       },
+      onCloseAddDialog: function () {
+        this._bEditMode = false;
+        this._sEditingEmployeeId = null;
 
+        this.onClearForm();
+
+        this.byId("addEmployeeDialog").close();
+      },
+      onOpenEmployeeDetails: function (oEvent) {
+        var oContext = oEvent.getSource().getBindingContext("employees");
+
+        if (!oContext) {
+          return;
+        }
+
+        var sEmployeeId = oContext.getProperty("ID");
+
+        this.getOwnerComponent().getRouter().navTo("EmployeeDetails", {
+          employeeId: sEmployeeId,
+        });
+      },
       // Delete one or multiple selected employees
       onDeleteEmployee: function () {
         var oTable = this.byId("employeeTable");
@@ -603,7 +687,8 @@ sap.ui.define(
 
         // Select the newly added employee in the details section
         this._oSelectedModel.setData(Object.assign({}, oNewEmployee));
-
+        this._bEditMode = false;
+        this._sEditingEmployeeId = null;
         this.onClearForm();
 
         this.byId("addEmployeeDialog").close();
